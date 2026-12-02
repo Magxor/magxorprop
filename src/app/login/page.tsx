@@ -7,12 +7,14 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
   const [rol, setRol] = useState<string | null>(null);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+    setInfo(null);
     setRol(null);
     setCargando(true);
 
@@ -40,6 +42,23 @@ export default function LoginPage() {
       return;
     }
     setRol(fila.rol);
+  }
+
+  async function recuperarPassword() {
+    setError(null);
+    setInfo(null);
+    if (!email) {
+      setError("Escribí tu email primero.");
+      return;
+    }
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/cambiar-password`,
+    });
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    setInfo("Te enviamos un correo para crear una nueva contraseña.");
   }
 
   return (
@@ -70,7 +89,13 @@ export default function LoginPage() {
           {cargando ? "Ingresando..." : "Ingresar"}
         </button>
       </form>
+      <p>
+        <button type="button" onClick={recuperarPassword} style={{ background: "none", border: "none", color: "blue", cursor: "pointer", padding: 0 }}>
+          ¿Olvidaste tu contraseña?
+        </button>
+      </p>
       {error && <p style={{ color: "crimson" }}>{error}</p>}
+      {info && <p>{info}</p>}
       {rol && <p>Ingreso correcto. Rol: <strong>{rol}</strong></p>}
     </main>
   );
