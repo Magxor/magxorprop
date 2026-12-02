@@ -21,7 +21,7 @@ type SedeFila = {
   direccion: string | null;
   whatsapp: string | null;
   horarios: string | null;
-  localidades: { nombre: string; provincias: { nombre: string } | null } | null;
+  localidades: { nombre: string; provincias: { nombre: string }[] }[];
 };
 
 const vacio: Valores = {
@@ -60,15 +60,17 @@ export default function EditarPanelPage() {
       .eq("es_principal", true)
       .maybeSingle();
 
-    const sede: SedeFila | null = s;
+    const sede = s as unknown as SedeFila | null;
+    const loc = sede?.localidades?.[0];
+
     setValores({
       nombre: i?.nombre ?? "",
       subdominio: i?.subdominio ?? "",
       email: i?.email ?? "",
       whatsapp: sede?.whatsapp ?? "",
       direccion: sede?.direccion ?? "",
-      localidad: sede?.localidades?.nombre ?? "",
-      provincia: sede?.localidades?.provincias?.nombre ?? "",
+      localidad: loc?.nombre ?? "",
+      provincia: loc?.provincias?.[0]?.nombre ?? "",
       horarios: sede?.horarios ?? "",
     });
   }
@@ -142,6 +144,10 @@ export default function EditarPanelPage() {
           Localidad
           <input name="localidad" required value={valores.localidad}
             onChange={(e) => cambiar("localidad", e.target.value)} style={campo} />
+        </label>
+        <label>
+          País
+          <input value="Argentina" disabled style={{ ...campo, background: "#eee" }} />
         </label>
         <label>
           Provincia
